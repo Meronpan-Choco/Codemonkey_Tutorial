@@ -3,14 +3,21 @@ using UnityEngine;
 
 public class Player : MonoBehaviour
 {
+    public event EventHandler<OnSelectedCounterChangedEventArgs> OnSelectedCounterChanged;
+
+    public class OnSelectedCounterChangedEventArgs : EventArgs
+    {
+        public ClearCounter SelectedCounter;
+    }
+
     [SerializeField] private float     moveSpeed   = 4f;
     [SerializeField] private float     rotateSpeed = 10f;
     [SerializeField] private GameInput gameInput;
     [SerializeField] private LayerMask countersLayerMask;
 
-    private bool _isWalking;
-
-    private Vector3 _lastInteractDir;
+    private bool         _isWalking;
+    private Vector3      _lastInteractDir;
+    private ClearCounter _selectedCounter;
 
     private void Start()
     {
@@ -19,22 +26,9 @@ public class Player : MonoBehaviour
 
     private void GameInput_OnInteractAction(object sender, EventArgs e)
     {
-        var inputVector2  = gameInput.GetMovementVectorNormalized();
-        var moveDirection = new Vector3(inputVector2.x, 0f, inputVector2.y);
-
-        if (moveDirection != Vector3.zero)
+        if (_selectedCounter != null)
         {
-            _lastInteractDir = moveDirection;
-        }
-
-        var interactDistance = 2f;
-        if (Physics.Raycast(transform.position, _lastInteractDir, out RaycastHit raycastHit, interactDistance,
-                            countersLayerMask))
-        {
-            if (raycastHit.transform.TryGetComponent(out ClearCounter clearCounter))
-            {
-                clearCounter.Interact();
-            }
+            _selectedCounter.Interact();
         }
     }
 
@@ -109,13 +103,35 @@ public class Player : MonoBehaviour
         }
 
         var interactDistance = 2f;
+
         if (Physics.Raycast(transform.position, _lastInteractDir, out RaycastHit raycastHit, interactDistance,
                             countersLayerMask))
         {
             if (raycastHit.transform.TryGetComponent(out ClearCounter clearCounter))
             {
-                //clearCounter.Interact();
+                if (clearCounter != _selectedCounter)
+                {
+                    SetSelectedCounter(clearCounter);
+                }
+            }
+            else
+            {
+                SetSelectedCounter(null);
             }
         }
+        else
+        {
+            SetSelectedCounter(null);
+        }
+    }
+
+    private void SetSelectedCounter(ClearCounter selectedCounter)
+    {
+        this._selectedCounter = selectedCounter;
+
+        OnSelectedCounterChanged?.Invoke(this, new OnSelectedCounterChangedEventArgs
+                                               {
+                                                   SelectedCounter = _selectedCounter
+                                               });
     }
 }
