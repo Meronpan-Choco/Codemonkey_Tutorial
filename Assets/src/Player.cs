@@ -6,10 +6,24 @@ public class Player : MonoBehaviour
     [SerializeField] private float     moveSpeed   = 4f;
     [SerializeField] private float     rotateSpeed = 10f;
     [SerializeField] private GameInput gameInput;
+    [SerializeField] private LayerMask countersLayerMask;
 
     private bool _isWalking;
 
+    private Vector3 _lastInteractDir;
+
     private void Update()
+    {
+        HandleMovement();
+        HandleInteractions();
+    }
+
+    public bool IsWalking()
+    {
+        return _isWalking;
+    }
+
+    private void HandleMovement()
     {
         var inputVector2  = gameInput.GetMovementVectorNormalized();
         var moveDirection = new Vector3(inputVector2.x, 0f, inputVector2.y);
@@ -58,8 +72,24 @@ public class Player : MonoBehaviour
         transform.forward = Vector3.Slerp(transform.forward, moveDirection, Time.deltaTime * rotateSpeed);
     }
 
-    public bool IsWalking()
+    private void HandleInteractions()
     {
-        return _isWalking;
+        var inputVector2  = gameInput.GetMovementVectorNormalized();
+        var moveDirection = new Vector3(inputVector2.x, 0f, inputVector2.y);
+
+        if (moveDirection != Vector3.zero)
+        {
+            _lastInteractDir = moveDirection;
+        }
+
+        var interactDistance = 2f;
+        if (Physics.Raycast(transform.position, _lastInteractDir, out RaycastHit raycastHit, interactDistance,
+                            countersLayerMask))
+        {
+            if (raycastHit.transform.TryGetComponent(out ClearCounter clearCounter))
+            {
+                clearCounter.Interact();
+            }
+        }
     }
 }
