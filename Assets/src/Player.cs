@@ -12,6 +12,32 @@ public class Player : MonoBehaviour
 
     private Vector3 _lastInteractDir;
 
+    private void Start()
+    {
+        gameInput.OnInteractAction += GameInput_OnInteractAction;
+    }
+
+    private void GameInput_OnInteractAction(object sender, EventArgs e)
+    {
+        var inputVector2  = gameInput.GetMovementVectorNormalized();
+        var moveDirection = new Vector3(inputVector2.x, 0f, inputVector2.y);
+
+        if (moveDirection != Vector3.zero)
+        {
+            _lastInteractDir = moveDirection;
+        }
+
+        var interactDistance = 2f;
+        if (Physics.Raycast(transform.position, _lastInteractDir, out RaycastHit raycastHit, interactDistance,
+                            countersLayerMask))
+        {
+            if (raycastHit.transform.TryGetComponent(out ClearCounter clearCounter))
+            {
+                clearCounter.Interact();
+            }
+        }
+    }
+
     private void Update()
     {
         HandleMovement();
@@ -88,7 +114,7 @@ public class Player : MonoBehaviour
         {
             if (raycastHit.transform.TryGetComponent(out ClearCounter clearCounter))
             {
-                clearCounter.Interact();
+                //clearCounter.Interact();
             }
         }
     }
