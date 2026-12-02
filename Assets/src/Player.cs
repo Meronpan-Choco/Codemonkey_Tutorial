@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class Player : MonoBehaviour
 {
+    public static Player Instance { get; private set; }
+
     public event EventHandler<OnSelectedCounterChangedEventArgs> OnSelectedCounterChanged;
 
     public class OnSelectedCounterChangedEventArgs : EventArgs
@@ -18,6 +20,16 @@ public class Player : MonoBehaviour
     private bool         _isWalking;
     private Vector3      _lastInteractDir;
     private ClearCounter _selectedCounter;
+
+    private void Awake()
+    {
+        if (Instance != null)
+        {
+            Debug.LogError("既にプレイヤーのインスタンスは存在します");
+        }
+
+        Instance = this;
+    }
 
     private void Start()
     {
