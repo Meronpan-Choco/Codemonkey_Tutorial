@@ -626,6 +626,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: ClearCounter (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 614387066899572083, guid: bec27ec54a00c154cb0dbc2c682bb096, type: 3}
+      propertyPath: tomatoPrefab
+      value: 
+      objectReference: {fileID: 7713664379823731243, guid: f43c69bbdb8202c4eae36104ed761738, type: 3}
+    - target: {fileID: 614387066899572083, guid: bec27ec54a00c154cb0dbc2c682bb096, type: 3}
+      propertyPath: kitchenObject
+      value: 
+      objectReference: {fileID: 11400000, guid: 389248af2e05ca448be2f8e5404152f2, type: 2}
     - target: {fileID: 2460006644929781661, guid: bec27ec54a00c154cb0dbc2c682bb096, type: 3}
       propertyPath: m_LocalPosition.x
       value: -1.52
